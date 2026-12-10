@@ -20,138 +20,160 @@
 <body>
   <header class="app-header no-print">
     <div class="container header-inner">
-      <div>
-        <p class="eyebrow">Active Recall Studio</p>
-        <h1>QuizForge Practice Generator</h1>
-      </div>
+      <a class="brand-link" href="#panel-generate" aria-label="QuizForge study desk">
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span class="brand-copy">
+          <strong>QuizForge</strong>
+          <small>STUDENT STUDY DESK</small>
+        </span>
+      </a>
       <div class="header-actions">
         <span id="auth-status-pill" class="status-pill">Guest Mode (0 / 2 sets)</span>
-        <button type="button" id="open-auth-btn" class="btn btn-secondary">Sign In / Create Account</button>
+        <button type="button" id="open-auth-btn" class="btn btn-secondary">Sign In</button>
         <button type="button" id="sign-out-btn" class="btn btn-secondary" hidden>Sign Out</button>
-        <button type="button" id="open-settings-btn" class="btn btn-primary">API &amp; Theme Settings</button>
+        <button type="button" id="open-settings-btn" class="btn btn-settings">Settings</button>
       </div>
     </div>
   </header>
 
-  <main class="container app-main">
-    <div class="tabs">
-      <div class="tablist no-print" focusgroup="tablist nomemory" role="tablist" aria-label="QuizForge workspaces">
-        <button type="button" role="tab" id="tab-generate" aria-selected="true" focusgroupstart>Generate</button>
-        <button type="button" role="tab" id="tab-practice" aria-selected="false">Practice Mode</button>
-        <button type="button" role="tab" id="tab-study" aria-selected="false">Study / Answer Key</button>
-        <button type="button" role="tab" id="tab-library" aria-selected="false">Library &amp; Analytics</button>
-      </div>
+  <main class="app-main">
+    <div class="container tabs app-layout">
+      <aside class="app-sidebar no-print">
+        <p class="sidebar-label">WORKSPACE</p>
+        <nav class="tablist" focusgroup="tablist nomemory" role="tablist" aria-label="QuizForge workspaces">
+          <button type="button" role="tab" id="tab-generate" aria-selected="true" focusgroupstart><span class="nav-number">01</span><span>Create quiz</span></button>
+          <button type="button" role="tab" id="tab-practice" aria-selected="false"><span class="nav-number">02</span><span>Practice</span></button>
+          <button type="button" role="tab" id="tab-study" aria-selected="false"><span class="nav-number">03</span><span>Answer key</span></button>
+          <button type="button" role="tab" id="tab-library" aria-selected="false"><span class="nav-number">04</span><span>My library</span></button>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="sidebar-foot-mark" aria-hidden="true">+</span>
+          <p>Small study sessions add up.</p>
+        </div>
+      </aside>
 
-      <!-- TAB 1: GENERATE -->
-      <div id="panel-generate" role="tabpanel" aria-labelledby="tab-generate" tabindex="0">
-        <div class="panel-card generate-grid">
-          <section aria-labelledby="source-heading">
-            <h2 id="source-heading">1. Provide Study Source</h2>
-            <form id="generate-form" novalidate>
-              <div class="field">
-                <label for="topic-input">Topic or Prompt</label>
-                <span id="topic-hint" class="hint">Pick a quick template below or enter any topic/prompt.</span>
+      <div class="workspace-panels">
+        <section id="panel-generate" class="workspace-panel" role="tabpanel" aria-labelledby="tab-generate" tabindex="0">
+          <header class="page-heading">
+            <div>
+              <p class="eyebrow">NEW STUDY SESSION</p>
+              <h1>Create a practice quiz</h1>
+              <p>Choose a subject. Add your notes if you want questions based on class material.</p>
+            </div>
+            <span class="time-estimate">NEW QUIZ</span>
+          </header>
+
+          <div class="create-layout">
+            <form id="generate-form" class="quiz-form" novalidate>
+              <div class="form-section-heading">
+                <span class="step-number">01</span>
+                <div>
+                  <h2>What are you studying?</h2>
+                  <p>Enter a topic or start with a quick pick.</p>
+                </div>
+              </div>
+
+              <div class="field topic-field">
+                <label for="topic-input">Subject or topic</label>
+                <input type="text" id="topic-input" name="topic" maxlength="140" aria-describedby="topic-hint" placeholder="e.g. Database normalization">
+                <span id="topic-hint" class="hint">A clear topic helps shape your questions.</span>
+              </div>
+
+              <div class="sample-area">
+                <span class="field-caption">QUICK PICKS</span>
                 <div class="sample-pills" role="group" aria-label="Quick sample topics">
-                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="dbms">DBMS Normalization</button>
-                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="dsa">Data Structures</button>
-                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="os">Operating Systems</button>
-                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="cn">Computer Networks</button>
-                </div>
-                <input
-                  type="text"
-                  id="topic-input"
-                  name="topic"
-                  maxlength="140"
-                  aria-describedby="topic-hint"
-                  placeholder="Enter a subject or exam topic..."
-                >
-              </div>
-
-              <div class="field">
-                <label for="source-file">Upload Study File (PDF, DOCX, TXT up to 10 MB)</label>
-                <span id="file-hint" class="hint">Extracted text populates the notes box below.</span>
-                <input
-                  type="file"
-                  id="source-file"
-                  accept=".txt,.md,.pdf,.docx"
-                  aria-describedby="file-hint"
-                >
-                <p id="file-status" class="muted-text" role="status" aria-live="polite"></p>
-              </div>
-
-              <div class="field">
-                <div class="label-with-action">
-                  <label for="source-notes">Study Notes / Pasted Text</label>
-                  <span id="notes-word-count" class="muted-text">0 words</span>
-                </div>
-                <span id="notes-hint" class="hint">Questions are strictly grounded in your text when provided.</span>
-                <textarea
-                  id="source-notes"
-                  name="sourceText"
-                  rows="7"
-                  aria-describedby="notes-hint"
-                  placeholder="Paste lecture notes, textbook excerpts, or definitions here..."
-                ></textarea>
-              </div>
-
-              <div class="generation-controls">
-                <div class="field">
-                  <label for="question-count">Question Count: <strong id="count-readout">10</strong></label>
-                  <input type="range" id="question-count" name="count" min="5" max="50" value="10">
-                </div>
-
-                <div class="field">
-                  <label for="difficulty-select">Difficulty</label>
-                  <select id="difficulty-select" name="difficulty">
-                    <option value="Easy">Easy</option>
-                    <option value="Medium" selected>Medium</option>
-                    <option value="Hard">Hard</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label for="timer-select">Optional Timer</label>
-                  <select id="timer-select" name="timerMinutes">
-                    <option value="0" selected>No Timer</option>
-                    <option value="5">5 Minutes</option>
-                    <option value="10">10 Minutes</option>
-                    <option value="15">15 Minutes</option>
-                    <option value="30">30 Minutes</option>
-                  </select>
+                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="dbms">Database systems</button>
+                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="dsa">Data structures</button>
+                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="os">Operating systems</button>
+                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="cn">Computer networks</button>
                 </div>
               </div>
 
-              <fieldset class="types-fieldset">
-                <legend>Question Types</legend>
-                <div class="checkbox-grid">
-                  <label class="check-label"><input type="checkbox" name="types" value="Multiple Choice" checked> Multiple Choice</label>
-                  <label class="check-label"><input type="checkbox" name="types" value="True/False" checked> True / False</label>
-                  <label class="check-label"><input type="checkbox" name="types" value="Short Answer"> Short Answer</label>
-                  <label class="check-label"><input type="checkbox" name="types" value="Fill-in-the-Blank"> Fill-in-the-Blank</label>
+              <details id="notes-details" class="form-disclosure">
+                <summary><span>Add course notes or upload a file</span><small>OPTIONAL</small></summary>
+                <div class="disclosure-content">
+                  <div class="field">
+                    <label for="source-file">Upload notes <span class="label-note">PDF, DOCX, TXT · up to 10 MB</span></label>
+                    <span id="file-hint" class="hint">We’ll use the text in your file to ground the quiz.</span>
+                    <input type="file" id="source-file" accept=".txt,.md,.pdf,.docx" aria-describedby="file-hint">
+                    <p id="file-status" class="muted-text" role="status" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <div class="label-with-action">
+                      <label for="source-notes">Paste class notes</label>
+                      <span id="notes-word-count" class="muted-text">0 words</span>
+                    </div>
+                    <textarea id="source-notes" name="sourceText" rows="6" aria-describedby="notes-hint" placeholder="Paste lecture notes, definitions, or textbook excerpts..."></textarea>
+                    <span id="notes-hint" class="hint">Questions will be based on the material you provide.</span>
+                  </div>
                 </div>
-              </fieldset>
+              </details>
+
+              <details class="form-disclosure settings-disclosure">
+                <summary><span>Quiz settings</span><small>COUNT · LEVEL · FORMAT</small></summary>
+                <div class="disclosure-content">
+                  <div class="generation-controls">
+                    <div class="field">
+                      <label for="question-count">Number of questions <strong id="count-readout">10</strong></label>
+                      <input type="range" id="question-count" name="count" min="5" max="50" value="10">
+                    </div>
+                    <div class="field">
+                      <label for="difficulty-select">Difficulty</label>
+                      <select id="difficulty-select" name="difficulty">
+                        <option value="Easy">Easy</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Hard">Hard</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="timer-select">Time limit</label>
+                      <select id="timer-select" name="timerMinutes">
+                        <option value="0" selected>No timer</option>
+                        <option value="5">5 minutes</option>
+                        <option value="10">10 minutes</option>
+                        <option value="15">15 minutes</option>
+                        <option value="30">30 minutes</option>
+                      </select>
+                    </div>
+                  </div>
+                  <fieldset class="types-fieldset">
+                    <legend>Question formats</legend>
+                    <div class="checkbox-grid">
+                      <label class="check-label"><input type="checkbox" name="types" value="Multiple Choice" checked> Multiple choice</label>
+                      <label class="check-label"><input type="checkbox" name="types" value="True/False" checked> True / false</label>
+                      <label class="check-label"><input type="checkbox" name="types" value="Short Answer"> Short answer</label>
+                      <label class="check-label"><input type="checkbox" name="types" value="Fill-in-the-Blank"> Fill in the blank</label>
+                    </div>
+                  </fieldset>
+                </div>
+              </details>
 
               <p id="generate-error" class="inline-error" role="alert" hidden></p>
-              <button type="submit" id="generate-btn" class="btn btn-primary btn-block">Generate Practice Questions</button>
+              <div id="generation-progress-box" class="progress-box" hidden>
+                <label for="gen-progress">Making your quiz…</label>
+                <progress id="gen-progress" aria-label="Generating quiz questions"></progress>
+              </div>
+              <button type="submit" id="generate-btn" class="btn btn-primary btn-block">Generate quiz and start</button>
             </form>
-          </section>
 
-          <aside class="info-aside" aria-label="Generation status and mode">
-            <h3>External LLM Status</h3>
-            <p id="llm-status-banner" class="status-banner">Checking LLM configuration...</p>
-            <button type="button" id="quick-connect-llm-btn" class="btn btn-secondary btn-block">Configure External LLM Key</button>
-            <ul class="clean-list">
-              <li><strong>External LLMs Supported:</strong> Google AI Studio (Gemini), OpenAI, Groq, OpenRouter, or any OpenAI-compatible API.</li>
-              <li><strong>Offline Fallback:</strong> Without an external API key, QuizForge uses a local keyword parser (questions are more varied when an external LLM is connected).</li>
-              <li><strong>Guest Limit:</strong> Guests can save up to <strong>2 sets</strong>; signed-in accounts store unlimited sets and attempt history.</li>
-            </ul>
-            <div id="generation-progress-box" class="progress-box" hidden>
-              <label for="gen-progress">Generating structured questions...</label>
-              <progress id="gen-progress" aria-label="Generating quiz questions"></progress>
-            </div>
-          </aside>
-        </div>
-      </div>
+            <aside class="student-guide" aria-label="Quiz status and study tips">
+              <div class="guide-topline"><span class="guide-dot"></span><span>YOUR STUDY SESSION</span></div>
+              <h2>Ready when you are.</h2>
+              <p>Start with a topic, or add your own course notes for a more focused quiz.</p>
+              <ol class="guide-steps">
+                <li><span>1</span><div><strong>Choose a subject</strong><small>Type a topic or use a quick pick.</small></div></li>
+                <li><span>2</span><div><strong>Make it yours</strong><small>Adjust the length and difficulty anytime.</small></div></li>
+                <li><span>3</span><div><strong>Practice and review</strong><small>Get feedback after every answer.</small></div></li>
+              </ol>
+              <div class="guide-status">
+                <span class="field-caption">QUESTION GENERATION</span>
+                <p id="llm-status-banner" class="status-banner">Checking AI availability...</p>
+                <button type="button" id="quick-connect-llm-btn" class="btn btn-secondary btn-block">AI settings</button>
+              </div>
+              <p class="guest-note">Guest mode saves up to <strong>2 quizzes</strong> on this device.</p>
+            </aside>
+          </div>
+        </section>
 
       <!-- TAB 2: PRACTICE MODE -->
       <div id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" hidden="until-found">
@@ -262,6 +284,7 @@
           <h3 class="section-subhead">Recent Practice Attempts</h3>
           <div id="attempts-list" class="review-list"></div>
         </div>
+      </div>
       </div>
     </div>
   </main>

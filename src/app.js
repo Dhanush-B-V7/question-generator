@@ -312,6 +312,7 @@ for (const btn of document.querySelectorAll(".sample-topic-btn")) {
     if (!sample) return;
     topicInput.value = sample.topic;
     sourceNotesInput.value = sample.notes;
+    document.getElementById("notes-details").open = true;
     updateWordCount();
     announce(`Loaded sample notes for ${sample.topic}.`);
   });
