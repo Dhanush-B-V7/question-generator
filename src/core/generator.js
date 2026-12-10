@@ -126,7 +126,17 @@ export async function generateQuizWithGemini({ apiKey, model = DEFAULT_GEMINI_MO
 
   const primary = model.trim() || DEFAULT_GEMINI_MODEL;
   const candidates = [
-    ...new Set([primary, "gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]),
+    ...new Set([
+      primary,
+      "gemini-3.8-flash",
+      "gemini-3.7-flash",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-flash-latest",
+    ]),
   ];
   let lastError = null;
 
