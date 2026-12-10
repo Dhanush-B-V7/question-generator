@@ -474,6 +474,11 @@ progress:indeterminate::-moz-progress-bar {
   gap: 0.35rem;
 }
 
+.btn[hidden],
+.progress-box[hidden] {
+  display: none;
+}
+
 .btn-primary {
   background: var(--accent);
   color: var(--accent-text);
