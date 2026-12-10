@@ -7,7 +7,7 @@ export const QUESTION_TYPES = Object.freeze([
 
 export const DIFFICULTIES = Object.freeze(["Easy", "Medium", "Hard"]);
 export const MAX_GUEST_SETS = 2;
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 export const DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
 export const DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1";
 
@@ -125,7 +125,9 @@ export async function generateQuizWithGemini({ apiKey, model = DEFAULT_GEMINI_MO
   }
 
   const primary = model.trim() || DEFAULT_GEMINI_MODEL;
-  const candidates = [...new Set([primary, "gemini-2.0-flash", "gemini-2.5-flash-lite"])];
+  const candidates = [
+    ...new Set([primary, "gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]),
+  ];
   let lastError = null;
 
   for (const candidateModel of candidates) {
@@ -179,7 +181,8 @@ export async function generateQuizWithGemini({ apiKey, model = DEFAULT_GEMINI_MO
     }
 
     lastError = new Error(payload?.error?.message || `Gemini API error (${response.status})`);
-    if (response.status !== 503 && response.status !== 429) {
+    const retriable = response.status === 503 || response.status === 429 || response.status === 404 || response.status === 400;
+    if (!retriable) {
       throw lastError;
     }
   }

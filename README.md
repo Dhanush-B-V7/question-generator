@@ -8,7 +8,7 @@
 
 - **Frontend:** Semantic HTML5 (`<dialog>`, `<progress>`, accessible `role="tablist"` / `hidden="until-found"`), Modern CSS3 (`color-scheme: light dark`, `light-dark()`, CSS Grid, print worksheet stylesheet), Vanilla JavaScript (ES Modules)
 - **Backend & File Parsing:** Zero-dependency Node.js (`node:http`, `node:zlib`, `node:test`, `node:assert/strict`) handling `/api/extract-text` (`.txt`, `.docx`, `.pdf` up to 10 MB) with IP rate limiting
-- **AI Generation:** Google AI Studio Gemini REST API (`gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.0-flash`) with strict JSON grounding + built-in offline study-note parser fallback
+- **AI Generation:** Google AI Studio Gemini REST API (`gemini-3.8-flash`, `gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.5-flash-lite`) with strict JSON grounding + built-in offline study-note parser fallback
 - **Auth & Database:** Supabase REST Auth (Email/Password + Google OAuth) & PostgreSQL (`supabase/schema.sql` with RLS) + Guest Mode (up to 2 local sets)
 
 ## Features

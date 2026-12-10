@@ -130,10 +130,12 @@ function setStorageString(key, value) {
 }
 
 function getSettings() {
+  const storedModel = getStorageString(KEYS.geminiModel, DEFAULT_GEMINI_MODEL);
+  const geminiModel = !storedModel || storedModel === "gemini-2.0-flash" ? DEFAULT_GEMINI_MODEL : storedModel;
   return {
     llmProvider: getStorageString(KEYS.llmProvider, "gemini") || "gemini",
     geminiKey: getStorageString(KEYS.geminiKey),
-    geminiModel: getStorageString(KEYS.geminiModel, DEFAULT_GEMINI_MODEL) || DEFAULT_GEMINI_MODEL,
+    geminiModel,
     openaiKey: getStorageString(KEYS.openaiKey),
     openaiBaseUrl: getStorageString(KEYS.openaiBaseUrl, DEFAULT_OPENAI_BASE_URL) || DEFAULT_OPENAI_BASE_URL,
     openaiModel: getStorageString(KEYS.openaiModel, DEFAULT_OPENAI_MODEL) || DEFAULT_OPENAI_MODEL,
