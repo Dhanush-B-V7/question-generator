@@ -1,0 +1,18 @@
+{
+  "name": "quizforge-practice-generator",
+  "version": "1.0.0",
+  "description": "Practice Question Generator web application with PDF/DOCX/TXT ingestion, Google Gemini AI generation, interactive Practice Mode, Study Key, analytics, exports, and Supabase Auth/DB.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/dev-server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "practice-questions",
+    "quiz-generator",
+    "gemini-api",
+    "supabase",
+    "active-recall"
+  ],
+  "license": "MIT"
+}

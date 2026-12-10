@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("quizforge-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  </script>
+  <title>QuizForge — Practice Question Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Active Recall Studio</p>
+        <h1>QuizForge Practice Generator</h1>
+      </div>
+      <div class="header-actions">
+        <span id="auth-status-pill" class="status-pill">Guest Mode (0 / 2 sets)</span>
+        <button type="button" id="open-auth-btn" class="btn btn-secondary">Sign In / Create Account</button>
+        <button type="button" id="sign-out-btn" class="btn btn-secondary" hidden>Sign Out</button>
+        <button type="button" id="open-settings-btn" class="btn btn-primary">API &amp; Theme Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <div class="tabs">
+      <div class="tablist no-print" focusgroup="tablist nomemory" role="tablist" aria-label="QuizForge workspaces">
+        <button type="button" role="tab" id="tab-generate" aria-selected="true" focusgroupstart>Generate</button>
+        <button type="button" role="tab" id="tab-practice" aria-selected="false">Practice Mode</button>
+        <button type="button" role="tab" id="tab-study" aria-selected="false">Study / Answer Key</button>
+        <button type="button" role="tab" id="tab-library" aria-selected="false">Library &amp; Analytics</button>
+      </div>
+
+      <!-- TAB 1: GENERATE -->
+      <div id="panel-generate" role="tabpanel" aria-labelledby="tab-generate" tabindex="0">
+        <div class="panel-card generate-grid">
+          <section aria-labelledby="source-heading">
+            <h2 id="source-heading">1. Provide Study Source</h2>
+            <form id="generate-form" novalidate>
+              <div class="field">
+                <label for="topic-input">Topic or Prompt</label>
+                <span id="topic-hint" class="hint">Pick a quick template below or enter any topic/prompt.</span>
+                <div class="sample-pills" role="group" aria-label="Quick sample topics">
+                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="dbms">DBMS Normalization</button>
+                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="dsa">Data Structures</button>
+                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="os">Operating Systems</button>
+                  <button type="button" class="btn btn-inline sample-topic-btn" data-sample="cn">Computer Networks</button>
+                </div>
+                <input
+                  type="text"
+                  id="topic-input"
+                  name="topic"
+                  maxlength="140"
+                  aria-describedby="topic-hint"
+                  placeholder="Enter a subject or exam topic..."
+                >
+              </div>
+
+              <div class="field">
+                <label for="source-file">Upload Study File (PDF, DOCX, TXT up to 10 MB)</label>
+                <span id="file-hint" class="hint">Extracted text populates the notes box below.</span>
+                <input
+                  type="file"
+                  id="source-file"
+                  accept=".txt,.md,.pdf,.docx"
+                  aria-describedby="file-hint"
+                >
+                <p id="file-status" class="muted-text" role="status" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <div class="label-with-action">
+                  <label for="source-notes">Study Notes / Pasted Text</label>
+                  <span id="notes-word-count" class="muted-text">0 words</span>
+                </div>
+                <span id="notes-hint" class="hint">Questions are strictly grounded in your text when provided.</span>
+                <textarea
+                  id="source-notes"
+                  name="sourceText"
+                  rows="7"
+                  aria-describedby="notes-hint"
+                  placeholder="Paste lecture notes, textbook excerpts, or definitions here..."
+                ></textarea>
+              </div>
+
+              <div class="generation-controls">
+                <div class="field">
+                  <label for="question-count">Question Count: <strong id="count-readout">10</strong></label>
+                  <input type="range" id="question-count" name="count" min="5" max="50" value="10">
+                </div>
+
+                <div class="field">
+                  <label for="difficulty-select">Difficulty</label>
+                  <select id="difficulty-select" name="difficulty">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Hard">Hard</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="timer-select">Optional Timer</label>
+                  <select id="timer-select" name="timerMinutes">
+                    <option value="0" selected>No Timer</option>
+                    <option value="5">5 Minutes</option>
+                    <option value="10">10 Minutes</option>
+                    <option value="15">15 Minutes</option>
+                    <option value="30">30 Minutes</option>
+                  </select>
+                </div>
+              </div>
+
+              <fieldset class="types-fieldset">
+                <legend>Question Types</legend>
+                <div class="checkbox-grid">
+                  <label class="check-label"><input type="checkbox" name="types" value="Multiple Choice" checked> Multiple Choice</label>
+                  <label class="check-label"><input type="checkbox" name="types" value="True/False" checked> True / False</label>
+                  <label class="check-label"><input type="checkbox" name="types" value="Short Answer"> Short Answer</label>
+                  <label class="check-label"><input type="checkbox" name="types" value="Fill-in-the-Blank"> Fill-in-the-Blank</label>
+                </div>
+              </fieldset>
+
+              <p id="generate-error" class="inline-error" role="alert" hidden></p>
+              <button type="submit" id="generate-btn" class="btn btn-primary btn-block">Generate Practice Questions</button>
+            </form>
+          </section>
+
+          <aside class="info-aside" aria-label="Generation status and mode">
+            <h3>External LLM Status</h3>
+            <p id="llm-status-banner" class="status-banner">Checking LLM configuration...</p>
+            <button type="button" id="quick-connect-llm-btn" class="btn btn-secondary btn-block">Configure External LLM Key</button>
+            <ul class="clean-list">
+              <li><strong>External LLMs Supported:</strong> Google AI Studio (Gemini), OpenAI, Groq, OpenRouter, or any OpenAI-compatible API.</li>
+              <li><strong>Offline Fallback:</strong> Without an external API key, QuizForge uses a local keyword parser (questions are more varied when an external LLM is connected).</li>
+              <li><strong>Guest Limit:</strong> Guests can save up to <strong>2 sets</strong>; signed-in accounts store unlimited sets and attempt history.</li>
+            </ul>
+            <div id="generation-progress-box" class="progress-box" hidden>
+              <label for="gen-progress">Generating structured questions...</label>
+              <progress id="gen-progress" aria-label="Generating quiz questions"></progress>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- TAB 2: PRACTICE MODE -->
+      <div id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" hidden="until-found">
+        <div class="panel-card">
+          <div id="practice-empty" class="empty-box">
+            <h2>No Active Quiz</h2>
+            <p class="muted-text">Generate a new quiz or load one from your Library to start Practice Mode.</p>
+          </div>
+
+          <div id="practice-active" hidden>
+            <div class="practice-header">
+              <div>
+                <h2 id="practice-quiz-title">Practice Quiz</h2>
+                <p id="practice-progress-text" class="muted-text">Question 1 of 10</p>
+              </div>
+              <div class="practice-meta">
+                <span id="timer-readout" class="status-pill" hidden>10:00</span>
+                <button type="button" id="save-during-practice-btn" class="btn btn-secondary">Save Set</button>
+                <button type="button" id="flag-question-btn" class="btn btn-secondary">Flag Question</button>
+              </div>
+            </div>
+
+            <label for="quiz-progress" class="visually-hidden">Quiz completion progress</label>
+            <progress id="quiz-progress" class="quiz-progress" max="10" value="1"></progress>
+
+            <div id="question-nav-pills" class="question-nav-pills" role="group" aria-label="Question navigator"></div>
+
+            <article id="question-stage" class="question-card" aria-live="polite"></article>
+
+            <div class="practice-nav">
+              <button type="button" id="prev-question-btn" class="btn btn-secondary">Previous</button>
+              <div class="practice-nav-right">
+                <button type="button" id="check-answer-btn" class="btn btn-secondary">Check Answer</button>
+                <button type="button" id="next-question-btn" class="btn btn-primary">Next Question</button>
+                <button type="button" id="finish-quiz-btn" class="btn btn-primary" hidden>Finish &amp; Review</button>
+              </div>
+            </div>
+          </div>
+
+          <section id="practice-summary" class="summary-stage" aria-labelledby="analytics-heading" hidden>
+            <div class="summary-banner">
+              <div>
+                <p class="eyebrow">Quiz Complete</p>
+                <h2 id="analytics-heading">Review &amp; Analytics</h2>
+              </div>
+              <div class="summary-actions">
+                <button type="button" id="retry-incorrect-btn" class="btn btn-primary">Retry Incorrect</button>
+                <button type="button" id="retake-all-btn" class="btn btn-secondary">Retake Full Quiz</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <article class="kpi-card">
+                <p class="kpi-label">Final Score</p>
+                <p class="kpi-value" id="summary-score">0 / 0</p>
+              </article>
+              <article class="kpi-card">
+                <p class="kpi-label">Accuracy</p>
+                <p class="kpi-value" id="summary-percent">0%</p>
+              </article>
+              <article class="kpi-card">
+                <p class="kpi-label">Weak Topics (&lt;70%)</p>
+                <p class="kpi-value kpi-small" id="summary-weak">None</p>
+              </article>
+            </div>
+
+            <h3>Topic Breakdown</h3>
+            <ul id="topic-breakdown-list" class="breakdown-list"></ul>
+
+            <h3>Question Review</h3>
+            <div id="missed-review-list" class="review-list"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 3: STUDY / ANSWER KEY -->
+      <div id="panel-study" role="tabpanel" aria-labelledby="tab-study" hidden="until-found">
+        <div class="panel-card">
+          <div class="panel-header no-print">
+            <div>
+              <h2 id="study-title">Study &amp; Answer Key View</h2>
+              <p class="muted-text" id="study-subtitle">Generate or select a quiz set to inspect all questions, answers, and explanations.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="save-current-set-btn" class="btn btn-primary">Save to Library</button>
+              <button type="button" id="download-pdf-btn" class="btn btn-secondary">Download PDF</button>
+              <button type="button" id="print-worksheet-btn" class="btn btn-secondary">Print</button>
+              <button type="button" id="export-csv-btn" class="btn btn-secondary">Export CSV</button>
+              <button type="button" id="export-anki-btn" class="btn btn-secondary">Export Anki</button>
+            </div>
+          </div>
+          <div id="study-list" class="study-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: LIBRARY & ANALYTICS -->
+      <div id="panel-library" role="tabpanel" aria-labelledby="tab-library" hidden="until-found">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Saved Quiz Library &amp; History</h2>
+              <p id="library-subtitle" class="muted-text">Guest mode stores up to 2 sets locally. Sign in to save unlimited sets and attempt analytics.</p>
+            </div>
+            <button type="button" id="refresh-library-btn" class="btn btn-secondary">Refresh</button>
+          </div>
+          <div id="library-grid" class="library-grid"></div>
+
+          <h3 class="section-subhead">Recent Practice Attempts</h3>
+          <div id="attempts-list" class="review-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Authentication Modal -->
+  <dialog id="auth-dialog" closedby="any" aria-labelledby="auth-dialog-title">
+    <form id="auth-form" method="dialog" novalidate>
+      <div class="dialog-header">
+        <h1 id="auth-dialog-title">Sign In to QuizForge</h1>
+        <button type="submit" value="cancel" class="btn btn-icon" aria-label="Close sign in dialog">✕</button>
+      </div>
+
+      <div class="auth-mode-switch" role="group" aria-label="Authentication mode">
+        <button type="button" id="mode-signin-btn" class="btn btn-pill" aria-pressed="true">Sign In</button>
+        <button type="button" id="mode-signup-btn" class="btn btn-pill" aria-pressed="false">Create Account</button>
+      </div>
+
+      <p id="auth-backend-note" class="hint"></p>
+
+      <div id="auth-name-field" class="field" hidden>
+        <label for="auth-name">Full Name</label>
+        <input type="text" id="auth-name" name="name" autocomplete="name" placeholder="Devendran Chowdary">
+      </div>
+
+      <div class="field">
+        <label for="auth-email">Email Address</label>
+        <input type="email" id="auth-email" name="email" autocomplete="email" required autofocus placeholder="you@university.edu">
+      </div>
+
+      <div class="field">
+        <div class="label-with-action">
+          <label for="auth-password">Password</label>
+          <button type="button" id="toggle-password-btn" class="btn btn-inline" aria-pressed="false">Show</button>
+        </div>
+        <span class="hint">Minimum 6 characters.</span>
+        <input type="password" id="auth-password" name="password" autocomplete="current-password" minlength="6" required>
+      </div>
+
+      <p id="auth-error" class="inline-error" role="alert" hidden></p>
+
+      <div class="dialog-stack-actions">
+        <button type="submit" id="auth-submit-btn" value="submit" class="btn btn-primary btn-block">Sign In</button>
+        <button type="button" id="auth-google-btn" class="btn btn-secondary btn-block">Continue with Google</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- API & Theme Settings Modal -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <form id="settings-form" method="dialog">
+      <div class="dialog-header">
+        <h1 id="settings-dialog-title">API &amp; Theme Settings</h1>
+        <button type="submit" value="cancel" class="btn btn-icon" aria-label="Close settings dialog">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="llm-provider-select">External LLM Provider</label>
+        <select id="llm-provider-select">
+          <option value="gemini">Google AI Studio (Gemini)</option>
+          <option value="openai">OpenAI / Compatible (OpenAI, Groq, OpenRouter)</option>
+        </select>
+      </div>
+
+      <div id="gemini-settings-fields">
+        <div class="field">
+          <label for="gemini-key-input">Google AI Studio Gemini API Key</label>
+          <span class="hint">Stored in browser localStorage only (or set GEMINI_API_KEY in .env).</span>
+          <input type="password" id="gemini-key-input" autocomplete="off" placeholder="AIza..." autofocus>
+        </div>
+
+        <div class="field">
+          <label for="gemini-model-select">Gemini Model</label>
+          <select id="gemini-model-select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Recommended)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="openai-settings-fields" hidden>
+        <div class="field">
+          <label for="openai-key-input">External LLM API Key (OpenAI / Groq / OpenRouter)</label>
+          <span class="hint">Stored in browser localStorage only (or set OPENAI_API_KEY in .env).</span>
+          <input type="password" id="openai-key-input" autocomplete="off" placeholder="sk-... or gsk_...">
+        </div>
+
+        <div class="field">
+          <label for="openai-base-input">API Base URL</label>
+          <input type="url" id="openai-base-input" placeholder="https://api.openai.com/v1">
+        </div>
+
+        <div class="field">
+          <label for="openai-model-input">Model Name</label>
+          <input type="text" id="openai-model-input" placeholder="gpt-4o-mini or llama-3.3-70b-versatile">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="supabase-url-input">Supabase Project URL (Optional Cloud Sync)</label>
+        <input type="url" id="supabase-url-input" placeholder="https://your-project.supabase.co">
+      </div>
+
+      <div class="field">
+        <label for="supabase-anon-input">Supabase Anon Key (Optional)</label>
+        <input type="password" id="supabase-anon-input" autocomplete="off" placeholder="eyJ...">
+      </div>
+
+      <fieldset class="theme-fieldset">
+        <legend>Color Theme</legend>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="theme" value="system"> <span id="system-theme-label">System</span></label>
+          <label class="radio-label"><input type="radio" name="theme" value="light"> Light</label>
+          <label class="radio-label"><input type="radio" name="theme" value="dark"> Dark</label>
+        </div>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary">Cancel</button>
+        <button type="submit" value="save" class="btn btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Flag Question Modal -->
+  <dialog id="flag-dialog" closedby="any" aria-labelledby="flag-dialog-title">
+    <form id="flag-form" method="dialog">
+      <div class="dialog-header">
+        <h1 id="flag-dialog-title">Flag Inaccurate or Unclear Question</h1>
+        <button type="submit" value="cancel" class="btn btn-icon" aria-label="Close flag dialog">✕</button>
+      </div>
+      <div class="field">
+        <label for="flag-reason">Reason</label>
+        <select id="flag-reason" autofocus>
+          <option value="Not grounded in source">Not grounded in source material</option>
+          <option value="Incorrect answer key">Incorrect answer key</option>
+          <option value="Ambiguous wording">Ambiguous or unclear wording</option>
+        </select>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary">Cancel</button>
+        <button type="submit" value="flag" class="btn btn-danger">Submit Flag</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="status-announcer" class="visually-hidden" aria-live="polite"></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
