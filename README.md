@@ -1,5 +1,7 @@
 # QuizForge — Practice Question Generator Website
 
+[Open QuizForge](https://practice-quiz-gen.vercel.app/)
+
 ## Project Description
 
 **QuizForge** is a zero-dependency web application built from the **Practice Question Generator PRD** that converts study notes, topic prompts, or uploaded files (`PDF`, `DOCX`, `TXT` up to 10 MB) into customizable practice quizzes with instant grading, step-by-step explanations, weak-topic analytics, and printable/CSV/Anki exports.
